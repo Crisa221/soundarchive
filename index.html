@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoundArchive — Catalogo Musicale</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0c;
+      --bg2: #111116;
+      --bg3: #18181f;
+      --surface: #1e1e28;
+      --surface2: #23232e;
+      --border: #2a2a38;
+      --border2: #3a3a50;
+      --accent: #c9a84c;
+      --accent2: #e8c97a;
+      --accent-dim: rgba(201,168,76,0.15);
+      --accent-border: rgba(201,168,76,0.3);
+      --text: #f0ede6;
+      --text2: #b8b4ab;
+      --muted: #7a7788;
+      --danger: #c94c4c;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(10,10,12,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+      text-decoration: none;
+    }
+    .logo span { color: var(--text); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+    .nav-cta {
+      background: var(--accent);
+      color: #0a0a0c !important;
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      font-weight: 500 !important;
+      transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--accent2) !important; }
+    .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .burger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.3s; }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      padding: 6rem 2.5rem 4rem;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(201,168,76,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.9rem;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 1.2rem;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero h1 em { color: var(--accent); font-style: italic; }
+    .hero p {
+      color: var(--text2);
+      font-size: 1rem;
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.75;
+    }
+    .search-wrap {
+      display: flex;
+      gap: 0.5rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .search-wrap input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1.1rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-wrap button {
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.4rem;
+      color: #0a0a0c;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .search-wrap button:hover { background: var(--accent2); }
+
+    /* ── GENRE TABS ── */
+    .genre-section {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      padding: 0 2.5rem 3rem;
+      flex-wrap: wrap;
+    }
+    .tab {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0.4rem 1.1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.04em;
+      user-select: none;
+    }
+    .tab.active, .tab:hover {
+      background: var(--accent);
+      color: #0a0a0c;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main { max-width: 1060px; margin: 0 auto; padding: 0 2.5rem 5rem; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .section-line { flex: 1; height: 1px; background: var(--border); }
+    .section-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* ── FEATURED ── */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      margin-bottom: 3.5rem;
+    }
+    .featured-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .featured-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .f-cover {
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+    .f-info { flex: 1; min-width: 0; }
+    .badge {
+      display: inline-block;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+      border: 1px solid var(--accent-border);
+    }
+    .f-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 400;
+      margin-bottom: 0.2rem;
+    }
+    .f-artist { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.6rem; }
+    .f-excerpt {
+      font-size: 0.8rem;
+      color: var(--text2);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ── ALBUM GRID ── */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 3rem;
+    }
+    .album-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .album-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .a-cover {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      position: relative;
+    }
+    .a-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.75));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .album-card:hover .a-overlay { opacity: 1; }
+    .a-play {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+      font-size: 12px;
+      color: #0a0a0c;
+    }
+    .album-card:hover .a-play { opacity: 1; }
+    .a-info { padding: 0.9rem 1rem; }
+    .a-title { font-size: 0.88rem; font-weight: 500; margin-bottom: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .a-artist { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.6rem; }
+    .a-meta { display: flex; align-items: center; justify-content: space-between; }
+    .a-genre {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.68rem;
+      padding: 0.15rem 0.6rem;
+      color: var(--muted);
+    }
+    .stars { display: flex; gap: 2px; }
+    .star { font-size: 0.72rem; color: var(--accent); }
+    .star.empty { color: var(--border2); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      background: var(--surface2);
+      border: none;
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-cover {
+      width: 100px;
+      height: 100px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin-bottom: 1.2rem;
+    }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 400; margin-bottom: 0.3rem; }
+    .modal-artist { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.2rem; }
+    .modal-divider { height: 1px; background: var(--border); margin: 1.2rem 0; }
+    .modal-section-label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.7rem; }
+    .modal-text { font-size: 0.9rem; color: var(--text2); line-height: 1.75; }
+    .track-list { list-style: none; }
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .track-item:last-child { border-bottom: none; }
+    .track-num { color: var(--muted); width: 20px; text-align: right; font-size: 0.78rem; }
+    .track-name { flex: 1; }
+    .track-meaning { font-size: 0.75rem; color: var(--muted); font-style: italic; }
+
+    /* ── ADD ALBUM FORM ── */
+    .add-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-top: 1rem;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; }
+    input[type=text], input[type=number], select, textarea {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 90px; }
+    select option { background: var(--bg2); }
+    .img-upload-area {
+      border: 2px dashed var(--border2);
+      border-radius: 10px;
+      padding: 1.2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+    }
+    .img-upload-area:hover { border-color: var(--accent); background: var(--accent-dim); }
+    .img-upload-area input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .img-preview {
+      width: 80px; height: 80px; border-radius: 10px;
+      object-fit: cover; display: none; margin: 0 auto 0.5rem;
+    }
+    .img-upload-label { font-size: 0.82rem; color: var(--muted); }
+    .img-upload-icon { font-size: 1.8rem; margin-bottom: 0.3rem; }
+    .img-or { display: flex; align-items: center; gap: 0.7rem; margin: 0.8rem 0; }
+    .img-or span { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+    .img-or::before, .img-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .emoji-picker { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .emoji-opt {
+      width: 38px; height: 38px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s;
+    }
+    .emoji-opt.selected { border-color: var(--accent); background: var(--accent-dim); }
+    .backup-bar {
+      display: flex; gap: 0.7rem; align-items: center;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1.1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .backup-bar span { font-size: 0.8rem; color: var(--muted); flex: 1; }
+    .btn-sm {
+      background: transparent;
+      border: 1px solid var(--border2);
+      border-radius: 7px;
+      padding: 0.4rem 0.9rem;
+      color: var(--text2);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm.export { border-color: var(--accent-border); color: var(--accent); }
+    .star-picker { display: flex; gap: 4px; }
+    .star-pick {
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--border2);
+      transition: color 0.15s;
+    }
+    .star-pick.lit { color: var(--accent); }
+    .form-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      color: #0a0a0c;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--accent2); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .success-msg {
+      display: none;
+      background: rgba(40,120,60,0.15);
+      border: 1px solid rgba(40,180,80,0.3);
+      color: #6ddc8a;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 2.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+    .empty-state .big { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { display: none; }
+      .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 60px; left: 0; right: 0; background: var(--bg2); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; gap: 1.2rem; }
+      .burger { display: flex; }
+      .hero { padding: 4rem 1.5rem 2.5rem; }
+      .main { padding: 0 1.5rem 4rem; }
+      .featured-grid { grid-template-columns: 1fr; }
+      .album-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-row { grid-template-columns: 1fr; }
+      .genre-section { padding: 0 1.5rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ── -->
+<nav>
+  <a href="#" class="logo">Sound<span>Archive</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#catalogo" class="active">Catalogo</a></li>
+    <li><a href="#aggiungi">Aggiungi Album</a></li>
+    <li><a href="#" onclick="alert('Sezione artisti in arrivo!')">Artisti</a></li>
+    <li><a href="#aggiungi" class="nav-cta">+ Nuovo</a></li>
+  </ul>
+  <div class="burger" id="burger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-tag">✦ Catalogo Musicale</div>
+  <h1>Il tuo archivio di<br><em>musica</em> e significati</h1>
+  <p>Recensioni, analisi dei testi e le storie dietro ogni album. Pop, Rock, Indie, Elettronica.</p>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Cerca artista, album, genere..." oninput="filterAlbums()">
+    <button onclick="filterAlbums()">Cerca</button>
+  </div>
+</section>
+
+<!-- ── GENRE TABS ── -->
+<div class="genre-section" id="genreTabs">
+  <div class="tab active" onclick="setGenre('tutti', this)">Tutti</div>
+  <div class="tab" onclick="setGenre('pop', this)">Pop</div>
+  <div class="tab" onclick="setGenre('rock', this)">Rock</div>
+  <div class="tab" onclick="setGenre('indie', this)">Indie</div>
+  <div class="tab" onclick="setGenre('elettronica', this)">Elettronica</div>
+</div>
+
+<!-- ── MAIN CONTENT ── -->
+<main class="main" id="catalogo">
+
+  <!-- Featured -->
+  <div class="section-header">
+    <h2 class="section-title">Recensioni in evidenza</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="featured-grid" id="featuredGrid"></div>
+
+  <!-- All Albums -->
+  <div class="section-header">
+    <h2 class="section-title">Tutti gli album</h2>
+    <div class="section-line"></div>
+    <span class="section-count" id="albumCount"></span>
+  </div>
+  <div class="album-grid" id="albumGrid"></div>
+
+  <!-- Add Album -->
+  <div id="aggiungi" style="padding-top: 1rem;">
+    <div class="section-header">
+      <h2 class="section-title" id="formTitle">Aggiungi un album</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="backup-bar">
+      <span>💾 Backup del catalogo</span>
+      <button class="btn-sm export" onclick="exportData()">⬇ Esporta JSON</button>
+      <label class="btn-sm" style="cursor:pointer;">
+        ⬆ Importa JSON
+        <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="display:none;">
+      </label>
+    </div>
+    <div class="add-section">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Titolo album *</label>
+          <input type="text" id="f-title" placeholder="es. Dark Side of the Moon">
+        </div>
+        <div class="form-group">
+          <label>Artista *</label>
+          <input type="text" id="f-artist" placeholder="es. Pink Floyd">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Anno</label>
+          <input type="number" id="f-year" placeholder="2024" min="1900" max="2099">
+        </div>
+        <div class="form-group">
+          <label>Genere</label>
+          <select id="f-genre">
+            <option value="pop">Pop</option>
+            <option value="rock">Rock</option>
+            <option value="indie">Indie</option>
+            <option value="elettronica">Elettronica</option>
+            <option value="altro">Altro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group full" style="margin-bottom: 1rem;">
+        <label>Copertina — carica un'immagine</label>
+        <div class="img-upload-area" id="uploadArea">
+          <input type="file" id="f-image" accept="image/*" onchange="handleImageUpload(event)">
+          <img id="imgPreview" class="img-preview" src="" alt="anteprima">
+          <div class="img-upload-icon" id="uploadIcon">🖼</div>
+          <div class="img-upload-label" id="uploadLabel">Clicca per scegliere una foto (JPG, PNG…)</div>
+        </div>
+        <div class="img-or"><span>oppure scegli un'emoji</span></div>
+        <div class="emoji-picker" id="emojiPicker">
+          🎵 🎶 🎸 🎹 🥁 🎷 🎺 🎻 🌑 🌊 🔥 💫 🌿 🔮 ⚡ 🌙 🏔 🌸 🦋 🎭
+        </div>
+      </div>
+      <div class="form-group full" style="margin-bottom: 1rem;">
+        <label>Valutazione</label>
+        <div class="star-picker" id="starPicker">
+          <span class="star-pick" onclick="setRating(1)">★</span>
+          <span class="star-pick" onclick="setRating(2)">★</span>
+          <span class="star-pick" onclick="setRating(3)">★</span>
+          <span class="star-pick" onclick="setRating(4)">★</span>
+          <span class="star-pick" onclick="setRating(5)">★</span>
+        </div>
+      </div>
+      <div class="form-group full" style="margin-bottom: 1rem;">
+        <label>Recensione</label>
+        <textarea id="f-review" placeholder="Scrivi la tua recensione dell'album..."></textarea>
+      </div>
+      <div class="form-group full" style="margin-bottom: 1rem;">
+        <label>Significato / Storia</label>
+        <textarea id="f-meaning" placeholder="Racconta il significato dei brani, la storia dietro l'album..."></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Brani (uno per riga, formato: Titolo - Significato)</label>
+        <textarea id="f-tracks" placeholder="es.&#10;Bohemian Rhapsody - Un'opera rock sulla crisi esistenziale&#10;We Will Rock You - Inno di solidarietà collettiva"></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" id="formSubmitBtn" onclick="addAlbum()">Salva album</button>
+        <button class="btn-ghost" onclick="clearForm()">Annulla</button>
+      </div>
+      <div class="success-msg" id="successMsg">✓ Album salvato con successo!</div>
+    </div>
+  </div>
+</main>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <p>SoundArchive — Il tuo catalogo personale di musica &amp; significati</p>
+  <p style="margin-top: 0.5rem; font-size: 0.75rem;">Fatto con ♪ · <a href="#aggiungi">Aggiungi un album</a></p>
+</footer>
+
+<script>
+// ── DATA ──
+let albums = JSON.parse(localStorage.getItem('soundarchive-albums') || 'null') || [
+  {
+    id: 1, title: 'A Moon Shaped Pool', artist: 'Radiohead', year: 2016,
+    genre: 'indie', emoji: '🌑', rating: 5, featured: true,
+    review: 'Un album che racconta la fine di una relazione attraverso orchestre avvolgenti e silenzi carichi di significato. Thom Yorke mette a nudo una vulnerabilità rara, mentre le composizioni di Jonny Greenwood raggiungono vette sinfoniche senza precedenti.',
+    meaning: 'Il titolo fa riferimento a un lago con riflessi lunari, metafora di qualcosa di bello ma irraggiungibile. I testi esplorano il lutto, la perdita e la speranza di rinascita. "True Love Waits" — brano rimasto inedito per 20 anni — chiude il disco come una confessione definitiva.',
+    tracks: [
+      {name: 'Burn the Witch', meaning: 'Critica all\'isteria collettiva e al conformismo'},
+      {name: 'Daydreaming', meaning: 'Riflessione su una vita alternativa non vissuta'},
+      {name: 'True Love Waits', meaning: 'Supplica disperata alla persona amata di non andare via'},
+    ]
+  },
+  {
+    id: 2, title: 'Random Access Memories', artist: 'Daft Punk', year: 2013,
+    genre: 'elettronica', emoji: '🌊', rating: 5, featured: true,
+    review: 'Una lettera d\'amore alla musica anni \'70 che esplora solitudine, connessione umana e il fascino della nostalgia. Registrato interamente con musicisti in carne e ossa, è una dichiarazione contro la freddezza digitale.',
+    meaning: 'L\'album narra il viaggio di un robot che scopre le emozioni attraverso la musica. "Giorgio by Moroder" è un omaggio autobiografico al pioniere della disco. "Get Lucky" celebra la gioia pura del fare musica insieme.',
+    tracks: [
+      {name: 'Give Life Back to Music', meaning: 'Manifesto: la musica deve essere viva, non solo dati'},
+      {name: 'Giorgio by Moroder', meaning: 'La storia di come un uomo cambiò la musica seguendo la sua voce'},
+      {name: 'Get Lucky', meaning: 'La libertà e il piacere del momento presente'},
+    ]
+  },
+  {
+    id: 3, title: 'Blonde', artist: 'Frank Ocean', year: 2016,
+    genre: 'indie', emoji: '🔮', rating: 5, featured: false,
+    review: 'Un capolavoro frammentato sull\'identità, il tempo che passa e l\'amore in tutte le sue forme.',
+    meaning: 'Frank Ocean costruisce un album non-lineare che rispecchia la natura discontinua della memoria. I testi oscillano tra nostalgia adolescenziale e maturità adulta, affrontando la sessualità, la famiglia e la perdita con rara onestà.',
+    tracks: [
+      {name: 'Nikes', meaning: 'Il materialismo americano come rifugio dall\'elaborazione del dolore'},
+      {name: 'Self Control', meaning: 'L\'amore non corrisposto e l\'incapacità di lasciar andare'},
+    ]
+  },
+  {
+    id: 4, title: 'Currents', artist: 'Tame Impala', year: 2015,
+    genre: 'indie', emoji: '🌿', rating: 4, featured: false,
+    review: 'Kevin Parker trasforma una rottura sentimentale in un trip psichedelico senza precedenti. Synth lush, testi introspettivi e una produzione che ridefinisce il confine tra rock e elettronica.',
+    meaning: 'L\'album documenta una trasformazione personale: la fine di una relazione e la rinascita dell\'identità. "Let It Happen" apre con la resistenza al cambiamento, mentre "New Person, Same Old Mistakes" chiude con l\'accettazione di sé.',
+    tracks: [
+      {name: 'Let It Happen', meaning: 'Abbandonarsi al flusso del cambiamento invece di resistergli'},
+      {name: 'The Less I Know the Better', meaning: 'La gelosia come ossessione autodistruttiva'},
+    ]
+  },
+  {
+    id: 5, title: 'AM', artist: 'Arctic Monkeys', year: 2013,
+    genre: 'rock', emoji: '🔥', rating: 5, featured: false,
+    review: 'Il quinto album degli Arctic Monkeys fonde rock garage, R&B e metal con una sicurezza stilistica assoluta. Alex Turner è nel pieno della sua potenza come paroliere.',
+    meaning: 'AM è un album notturno: tutte le canzoni sembrano accadere tra mezzanotte e l\'alba. Temi di seduzione, insicurezza mascherata da arroganza e incontri fugaci percorrono il disco da cima a fondo.',
+    tracks: [
+      {name: 'Do I Wanna Know?', meaning: 'L\'ansia di non sapere se l\'amore è ricambiato'},
+      {name: 'R U Mine?', meaning: 'Possessività e desiderio in un riff ossessivo'},
+    ]
+  },
+  {
+    id: 6, title: 'Pure Heroine', artist: 'Lorde', year: 2013,
+    genre: 'pop', emoji: '💫', rating: 4, featured: false,
+    review: 'A 16 anni, Lorde ha scritto il ritratto più lucido della giovinezza degli anni 2010: noia suburbana, aspirazioni grandiose e il rifiuto di fingere.',
+    meaning: '"Royals" critica la cultura pop del lusso ostentato. "Tennis Court" cattura quella sensazione di essere sul punto di qualcosa di grande senza ancora raggiungerlo. L\'album intero è un coming-of-age al contrario.',
+    tracks: [
+      {name: 'Royals', meaning: 'Rifiuto del materialismo e delle fantasie di ricchezza imposte dalla cultura pop'},
+      {name: 'Ribs', meaning: 'Il terrore di crescere e dover affrontare il mondo da soli'},
+    ]
+  }
+];
+
+let selectedEmoji = '🎵';
+let selectedRating = 0;
+let currentGenre = 'tutti';
+let selectedImage = null;
+let editingId = null;
+
+// ── SAVE ──
+function save() {
+  localStorage.setItem('soundarchive-albums', JSON.stringify(albums));
+}
+
+// ── EXPORT ──
+function exportData() {
+  const json = JSON.stringify(albums, null, 2);
+  const blob = new Blob([json], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'soundarchive-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── IMPORT ──
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!Array.isArray(imported)) throw new Error();
+      if (confirm(`Importare ${imported.length} album? Gli album esistenti verranno mantenuti.`)) {
+        const existingIds = new Set(albums.map(a => a.id));
+        const newOnes = imported.filter(a => !existingIds.has(a.id));
+        albums = [...newOnes, ...albums];
+        save(); render();
+        alert(`✓ Importati ${newOnes.length} nuovi album!`);
+      }
+    } catch { alert('File non valido. Usa un file JSON esportato da SoundArchive.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ── IMAGE UPLOAD ──
+function handleImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    selectedImage = ev.target.result;
+    const preview = document.getElementById('imgPreview');
+    preview.src = selectedImage;
+    preview.style.display = 'block';
+    document.getElementById('uploadIcon').style.display = 'none';
+    document.getElementById('uploadLabel').textContent = file.name;
+    document.querySelectorAll('.emoji-opt').forEach(x => x.classList.remove('selected'));
+    selectedEmoji = null;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── RENDER STARS ──
+function renderStars(r) {
+  return [1,2,3,4,5].map(i => `<span class="star${i > r ? ' empty' : ''}">★</span>`).join('');
+}
+
+// ── RENDER FEATURED ──
+function renderFeatured() {
+  const feat = albums.filter(a => a.featured).slice(0, 4);
+  const grid = document.getElementById('featuredGrid');
+  if (!feat.length) { grid.innerHTML = ''; return; }
+  grid.innerHTML = feat.map(a => `
+    <div class="featured-card" onclick="openModal(${a.id})">
+      <div class="f-cover" style="background:${a.image ? '#000' : coverBg(a.emoji)};overflow:hidden;padding:0;">
+        ${a.image ? `<img src="${a.image}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">` : a.emoji}
+      </div>
+      <div class="f-info">
+        <span class="badge">${capitalize(a.genre)}</span>
+        <div class="f-title">${a.title}</div>
+        <div class="f-artist">${a.artist} · ${a.year || ''}</div>
+        <div class="f-excerpt">${a.review || ''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── RENDER ALBUMS ──
+function renderAlbums() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let list = albums.filter(a => {
+    const matchGenre = currentGenre === 'tutti' || a.genre === currentGenre;
+    const matchQ = !q || a.title.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q) || a.genre.toLowerCase().includes(q);
+    return matchGenre && matchQ;
+  });
+  const grid = document.getElementById('albumGrid');
+  document.getElementById('albumCount').textContent = list.length + ' album';
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="big">🎵</div><p>Nessun album trovato.<br>Prova ad aggiungerne uno!</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(a => `
+    <div class="album-card" onclick="openModal(${a.id})">
+      <div class="a-cover" style="background:${a.image ? '#000' : coverBg(a.emoji)}">
+        ${a.image ? `<img src="${a.image}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">` : a.emoji}
+        <div class="a-overlay"></div>
+        <div class="a-play">▶</div>
+      </div>
+      <div class="a-info">
+        <div class="a-title">${a.title}</div>
+        <div class="a-artist">${a.artist}</div>
+        <div class="a-meta">
+          <span class="a-genre">${capitalize(a.genre)}</span>
+          <div class="stars">${renderStars(a.rating)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function coverBg(emoji) {
+  const map = {'🌑':'#1a1a2e','🌊':'#0d1b2a','🔮':'#1a0a2e','🌿':'#0a1a0a','🔥':'#1a0a0a','💫':'#0a0a1a','🎵':'#1a1a1a','🎶':'#0f1a1a','🎸':'#1a100a','🎹':'#0a1a1a','⚡':'#1a1a0a','🌙':'#0d0d2a','🏔':'#0a1a1a','🌸':'#1a0a1a','🦋':'#0a0a1a','🎭':'#1a0a0a'};
+  return map[emoji] || '#18181f';
+}
+
+function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+// ── FILTER ──
+function filterAlbums() { renderAlbums(); }
+function setGenre(g, el) {
+  currentGenre = g;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderAlbums();
+}
+
+// ── MODAL ──
+function openModal(id) {
+  const a = albums.find(x => x.id === id);
+  if (!a) return;
+  const tracks = (a.tracks || []).map((t,i) => `
+    <li class="track-item">
+      <span class="track-num">${i+1}</span>
+      <span class="track-name">${t.name}</span>
+      <span class="track-meaning">${t.meaning}</span>
+    </li>`).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-cover" style="background:${a.image ? '#000' : coverBg(a.emoji)};overflow:hidden;padding:0;">
+      ${a.image ? `<img src="${a.image}" style="width:100%;height:100%;object-fit:cover;">` : a.emoji}
+    </div>
+    <div class="modal-title">${a.title}</div>
+    <div class="modal-artist">${a.artist}${a.year ? ' · ' + a.year : ''} · <span style="color:var(--muted)">${capitalize(a.genre)}</span></div>
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+      <div class="stars">${renderStars(a.rating)}</div>
+    </div>
+    ${a.review ? `<div class="modal-divider"></div><div class="modal-section-label">Recensione</div><div class="modal-text">${a.review}</div>` : ''}
+    ${a.meaning ? `<div class="modal-divider"></div><div class="modal-section-label">Significato & Storia</div><div class="modal-text">${a.meaning}</div>` : ''}
+    ${tracks ? `<div class="modal-divider"></div><div class="modal-section-label">Brani</div><ul class="track-list">${tracks}</ul>` : ''}
+    <div class="modal-divider"></div>
+    <div id="modal-actions" style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+      <button class="btn-ghost" style="font-size:0.78rem;padding:0.5rem 1rem;" onclick="editAlbum(${a.id})">✏ Modifica</button>
+      <button class="btn-ghost" style="font-size:0.78rem;padding:0.5rem 1rem;" onclick="toggleFeatured(${a.id})">${a.featured ? '★ Rimuovi da evidenza' : '☆ Metti in evidenza'}</button>
+      <button class="btn-ghost" style="font-size:0.78rem;padding:0.5rem 1rem;border-color:var(--danger);color:var(--danger);" onclick="confirmDelete(${a.id})">Elimina</button>
+    </div>
+    <div id="modal-confirm-delete" style="display:none;margin-top:0.8rem;background:rgba(201,76,76,0.1);border:1px solid rgba(201,76,76,0.3);border-radius:8px;padding:0.8rem 1rem;">
+      <p style="font-size:0.85rem;color:#e88;margin-bottom:0.7rem;">Sei sicuro di voler eliminare questo album?</p>
+      <div style="display:flex;gap:0.6rem;">
+        <button class="btn-ghost" style="font-size:0.78rem;padding:0.4rem 0.9rem;border-color:var(--danger);color:var(--danger);background:rgba(201,76,76,0.15);" onclick="deleteAlbum(${a.id})">Sì, elimina</button>
+        <button class="btn-ghost" style="font-size:0.78rem;padding:0.4rem 0.9rem;" onclick="cancelDelete()">Annulla</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(e) { if (e.target === document.getElementById('modal')) closeModalBtn(); }
+function closeModalBtn() { document.getElementById('modal').classList.remove('open'); }
+function toggleFeatured(id) {
+  const a = albums.find(x => x.id === id);
+  if (a) { a.featured = !a.featured; save(); render(); closeModalBtn(); }
+}
+function confirmDelete(id) {
+  document.getElementById('modal-actions').style.display = 'none';
+  document.getElementById('modal-confirm-delete').style.display = 'block';
+}
+function cancelDelete() {
+  document.getElementById('modal-actions').style.display = 'flex';
+  document.getElementById('modal-confirm-delete').style.display = 'none';
+}
+function deleteAlbum(id) {
+  albums = albums.filter(x => x.id !== id);
+  save(); render(); closeModalBtn();
+}
+
+// ── EMOJI PICKER ──
+document.addEventListener('DOMContentLoaded', () => {
+  const picker = document.getElementById('emojiPicker');
+  const emojis = picker.textContent.trim().split(' ');
+  picker.innerHTML = emojis.map(e => `<div class="emoji-opt${e === selectedEmoji ? ' selected' : ''}" onclick="pickEmoji('${e}', this)">${e}</div>`).join('');
+});
+function pickEmoji(e, el) {
+  selectedEmoji = e;
+  selectedImage = null;
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('uploadIcon').style.display = 'block';
+  document.getElementById('uploadLabel').textContent = 'Clicca per scegliere una foto (JPG, PNG…)';
+  document.querySelectorAll('.emoji-opt').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── STAR PICKER ──
+function setRating(n) {
+  selectedRating = n;
+  document.querySelectorAll('.star-pick').forEach((s, i) => {
+    s.classList.toggle('lit', i < n);
+  });
+}
+
+// ── EDIT ALBUM ──
+function editAlbum(id) {
+  const a = albums.find(x => x.id === id);
+  if (!a) return;
+  closeModalBtn();
+  editingId = id;
+  document.getElementById('formTitle').textContent = 'Modifica album';
+  document.getElementById('formSubmitBtn').textContent = 'Aggiorna album';
+  document.getElementById('f-title').value = a.title || '';
+  document.getElementById('f-artist').value = a.artist || '';
+  document.getElementById('f-year').value = a.year || '';
+  document.getElementById('f-genre').value = a.genre || 'pop';
+  document.getElementById('f-review').value = a.review || '';
+  document.getElementById('f-meaning').value = a.meaning || '';
+  document.getElementById('f-tracks').value = (a.tracks || []).map(t => t.meaning ? `${t.name} - ${t.meaning}` : t.name).join('\n');
+  setRating(a.rating || 0);
+  if (a.image) {
+    selectedImage = a.image;
+    selectedEmoji = null;
+    const preview = document.getElementById('imgPreview');
+    preview.src = a.image;
+    preview.style.display = 'block';
+    document.getElementById('uploadIcon').style.display = 'none';
+    document.getElementById('uploadLabel').textContent = 'Immagine caricata';
+    document.querySelectorAll('.emoji-opt').forEach(x => x.classList.remove('selected'));
+  } else {
+    selectedImage = null;
+    selectedEmoji = a.emoji || '🎵';
+    document.getElementById('imgPreview').style.display = 'none';
+    document.getElementById('uploadIcon').style.display = 'block';
+    document.getElementById('uploadLabel').textContent = 'Clicca per scegliere una foto (JPG, PNG…)';
+    document.querySelectorAll('.emoji-opt').forEach(x => {
+      x.classList.toggle('selected', x.textContent.trim() === selectedEmoji);
+    });
+  }
+  document.getElementById('aggiungi').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── ADD / UPDATE ALBUM ──
+function addAlbum() {
+  const title = document.getElementById('f-title').value.trim();
+  const artist = document.getElementById('f-artist').value.trim();
+  if (!title || !artist) { alert('Inserisci almeno titolo e artista.'); return; }
+  const rawTracks = document.getElementById('f-tracks').value.trim();
+  const tracks = rawTracks ? rawTracks.split('\n').filter(Boolean).map(line => {
+    const [name, ...rest] = line.split(' - ');
+    return { name: name.trim(), meaning: rest.join(' - ').trim() };
+  }) : [];
+  const data = {
+    title, artist,
+    year: parseInt(document.getElementById('f-year').value) || '',
+    genre: document.getElementById('f-genre').value,
+    emoji: selectedImage ? '🎵' : (selectedEmoji || '🎵'),
+    image: selectedImage || null,
+    rating: selectedRating || 3,
+    review: document.getElementById('f-review').value.trim(),
+    meaning: document.getElementById('f-meaning').value.trim(),
+    tracks
+  };
+  if (editingId) {
+    const idx = albums.findIndex(x => x.id === editingId);
+    if (idx !== -1) albums[idx] = { ...albums[idx], ...data };
+  } else {
+    albums.unshift({ id: Date.now(), featured: false, ...data });
+  }
+  save(); render(); clearForm();
+  const msg = document.getElementById('successMsg');
+  msg.style.display = 'block';
+  setTimeout(() => msg.style.display = 'none', 3000);
+  document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+}
+
+function clearForm() {
+  editingId = null;
+  document.getElementById('formTitle').textContent = 'Aggiungi un album';
+  document.getElementById('formSubmitBtn').textContent = 'Salva album';
+  ['f-title','f-artist','f-year','f-review','f-meaning','f-tracks'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  selectedRating = 0;
+  setRating(0);
+  selectedEmoji = '🎵';
+  selectedImage = null;
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('imgPreview').src = '';
+  document.getElementById('uploadIcon').style.display = 'block';
+  document.getElementById('uploadLabel').textContent = 'Clicca per scegliere una foto (JPG, PNG…)';
+  document.querySelectorAll('.emoji-opt').forEach((x,i) => x.classList.toggle('selected', i === 0));
+}
+
+// ── BURGER MENU ──
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+// ── RENDER ALL ──
+function render() {
+  renderFeatured();
+  renderAlbums();
+}
+
+render();
+</script>
+</body>
+</html>
