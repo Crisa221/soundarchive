@@ -687,14 +687,10 @@
       </div>
       <div class="form-group full" style="margin-bottom: 1rem;">
         <label>Recensione</label>
-        <textarea id="f-review" placeholder="Scrivi la tua recensione dell'album..."></textarea>
-      </div>
-      <div class="form-group full" style="margin-bottom: 1rem;">
-        <label>Significato / Storia</label>
-        <textarea id="f-meaning" placeholder="Racconta il significato dei brani, la storia dietro l'album..."></textarea>
+        <textarea id="f-review" placeholder="Scrivi la tua recensione, il significato e la storia dietro l'album..." style="min-height: 140px;"></textarea>
       </div>
       <div class="form-group full">
-        <label>Brani (uno per riga, formato: Titolo - Significato)</label>
+        <label>Brani (uno per riga, formato: Titolo - Di cosa parla)</label>
         <textarea id="f-tracks" placeholder="es.&#10;Bohemian Rhapsody - Un'opera rock sulla crisi esistenziale&#10;We Will Rock You - Inno di solidarietà collettiva"></textarea>
       </div>
       <div class="form-actions">
@@ -943,8 +939,7 @@ function openModal(id) {
     <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
       <div class="stars">${renderStars(a.rating)}</div>
     </div>
-    ${a.review ? `<div class="modal-divider"></div><div class="modal-section-label">Recensione</div><div class="modal-text">${a.review}</div>` : ''}
-    ${a.meaning ? `<div class="modal-divider"></div><div class="modal-section-label">Significato & Storia</div><div class="modal-text">${a.meaning}</div>` : ''}
+    ${(a.review || a.meaning) ? `<div class="modal-divider"></div><div class="modal-section-label">Recensione</div><div class="modal-text">${[a.review, a.meaning].filter(Boolean).join('<br><br>')}</div>` : ''}
     ${tracks ? `<div class="modal-divider"></div><div class="modal-section-label">Brani</div><ul class="track-list">${tracks}</ul>` : ''}
     <div class="modal-divider"></div>
     <div id="modal-actions" style="display:flex;gap:0.7rem;flex-wrap:wrap;">
@@ -1017,8 +1012,7 @@ function editAlbum(id) {
   document.getElementById('f-artist').value = a.artist || '';
   document.getElementById('f-year').value = a.year || '';
   document.getElementById('f-genre').value = a.genre || 'pop';
-  document.getElementById('f-review').value = a.review || '';
-  document.getElementById('f-meaning').value = a.meaning || '';
+  document.getElementById('f-review').value = [a.review, a.meaning].filter(Boolean).join('\n\n');
   document.getElementById('f-tracks').value = (a.tracks || []).map(t => t.meaning ? `${t.name} - ${t.meaning}` : t.name).join('\n');
   setRating(a.rating || 0);
   if (a.image) {
@@ -1061,7 +1055,7 @@ function addAlbum() {
     image: selectedImage || null,
     rating: selectedRating || 3,
     review: document.getElementById('f-review').value.trim(),
-    meaning: document.getElementById('f-meaning').value.trim(),
+    meaning: '',
     tracks
   };
   if (editingId) {
@@ -1081,7 +1075,7 @@ function clearForm() {
   editingId = null;
   document.getElementById('formTitle').textContent = 'Aggiungi un album';
   document.getElementById('formSubmitBtn').textContent = 'Salva album';
-  ['f-title','f-artist','f-year','f-review','f-meaning','f-tracks'].forEach(id => {
+  ['f-title','f-artist','f-year','f-review','f-tracks'].forEach(id => {
     document.getElementById(id).value = '';
   });
   selectedRating = 0;
